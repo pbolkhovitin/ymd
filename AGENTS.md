@@ -106,6 +106,16 @@ gh workflow run macos-release.yml -f tag=vX.Y.Z
 допустимы. `publish` без `--yes` работает как dry-run. Подробности —
 `docs/13-versioning.md`, история — `CHANGELOG.md`.
 
+## Сессии и контракт проекта
+
+- Состояние — `AGENT_CONTEXT.md`, очередь — `docs/ROADMAP.md`, реестр —
+  `docs/SESSION_INDEX.md`, полная схема — `docs/SESSION_PLAYBOOK.md`.
+- При старте сессии читать `AGENT_CONTEXT.md`, затем `docs/ROADMAP.md` и
+  профильный документ; для новых проектов — `oc-session-init.py --apply`.
+- Одна сессия — одна веха; новая тема сначала строкой в `docs/ROADMAP.md`.
+- Лимиты: 1 HUB и не более 3 активных WORK; `SUB`/`OPS` — с префиксом,
+  завершённые — `ARCHIVE` в названии и индексе.
+
 ## Документация обновляется автоматически
 
 Документация — часть этапа, а не отдельная задача. Этап не считается завершённым,
@@ -117,7 +127,8 @@ gh workflow run macos-release.yml -f tag=vX.Y.Z
 2. `docs/0X-*.md` — раздел по теме: что и почему, а не пересказ кода.
 3. `notes/<тема>-findings.md` — что проверено живьём, цифры, грабли.
 4. `AGENTS.md` — таблица состояния и «Следующий шаг».
-5. `docs/07-roadmap.md` — статус этапа.
+5. `docs/07-roadmap.md` — статус этапа; `docs/ROADMAP.md` — очередь
+   P0/P1/P2 и Backlog.
 6. `bash scripts/docs-check.sh` — должен выдать `ok`, плюс
    `bash scripts/docs-sync.sh --check` (справочники контракта) и
    `bash scripts/version-impact.sh` (какая цифра версии следует). Проверяет: маркеры
