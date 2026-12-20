@@ -37,6 +37,7 @@ local s = {
   track_id = "",
   results = {},
   queue = {},
+  queue_index = 0,
   loop_mode = "all",
   plugin_version = nil,
   daemon_version = nil,
@@ -174,13 +175,15 @@ local function icon_button(glyph, tooltip, action, variant, selected, size)
 end
 
 -- Строка списка: текст слева, без «прыгающего» центра.
-local function row_button(text, action, glyph)
+local function row_button(text, action, glyph, key, selected)
   return btn({
+    key = key,
     text = text,
     glyph = glyph,
     variant = "ghost",
     controlSize = "sm",
     contentAlign = "start",
+    selected = selected == true,
     onClick = action,
   })
 end
@@ -446,12 +449,19 @@ local function queue_block()
   end
 
   local rows = { section_title("Очередь · " .. #s.queue) }
+  local current_index = tonumber(s.queue_index) or 0
   for index, item in ipairs(s.queue) do
+    local current = (index - 1) == current_index
     rows[#rows + 1] = row_button(
       string.format("%2d. ", index) .. track_line(item),
       function()
         ymd.cmd_payload("queue_play", { index = index - 1 }, function() refresh() end)
-      end
+      end,
+      -- Глиф всегда задан явно: хост не сбрасывает проп, если ключа нет
+      -- в таблице, и значок play оставался на бывшей текущей строке.
+      current and "player-play" or "music",
+      "q:" .. tostring(index),
+      current
     )
   end
   return ui.column({ gap = 2 }, rows)
@@ -1311,7 +1321,9 @@ local function apply(state)
   if type(state) ~= "table" then
     return
   end
-  if (state.rev or -1) <= s.rev and state.track == nil then
+  -- Пропускаем только точное совпадение rev: `rev` не монотонен между
+  -- жизнями демона, после рестарта он начинается заново.
+  if state.rev ~= nil and state.rev == s.rev then
     return
   end
 
@@ -1352,6 +1364,7 @@ local function apply(state)
 
   local queue = state.queue or {}
   s.queue = queue.items or {}
+  s.queue_index = tonumber(queue.index) or 0
   s.loop_mode = queue["repeat"] or "all"
   s.shuffle = queue.shuffle == true
   s.quality = state.quality or s.quality
